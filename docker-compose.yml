@@ -1,0 +1,26 @@
+services:
+  api:
+    build:
+      context: ./backend
+    environment:
+      - DATABASE_URL=sqlite:////data/mana_rythu.db
+      - CORS_ORIGINS=http://localhost:8080
+    volumes:
+      - mana_data:/data
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  web:
+    build:
+      context: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  mana_data:
